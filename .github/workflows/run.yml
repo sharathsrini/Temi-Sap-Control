@@ -1,0 +1,49 @@
+name: Android build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["README.md", "assets/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Point the build at the runner's Android SDK
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Build the debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Show the result on the run page
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          {
+            echo "## Build result"
+            echo ""
+            echo "Debug APK built: \`$(basename "$APK")\`, $(du -h "$APK" | cut -f1)."
+            echo "Install it on a temi robot with \`adb install\`. Download it from this run's artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: temi-sap-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
