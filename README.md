@@ -1,5 +1,7 @@
 <p align="center"><img src="assets/banner.svg" width="100%" alt="Temi SAP Control: Sending a service robot on errands from SAP"></p>
 
+<p align="center"><a href="https://github.com/sharathsrini/Temi-Sap-Control/actions/workflows/run.yml"><img src="https://github.com/sharathsrini/Temi-Sap-Control/actions/workflows/run.yml/badge.svg" alt="Android build"></a></p>
+
 A small bridge between business software and a robot. Someone creates a command in SAP, such as "go to meeting room B". The app on the Temi robot reads it from SAP HANA, works out which saved map location that means, drives there, and says out loud what it is doing. It shows how an enterprise system can hand physical tasks to a robot without anyone touching the robot.
 
 ### How it works
@@ -35,6 +37,8 @@ cd Temi-Sap-Control
 # and map your SAP targets to the robot's saved locations in MainActivity.kt
 ./gradlew installDebug        # with the Temi connected over adb
 ```
+
+GitHub Actions builds the debug APK on every push with JDK 17 and Gradle 8.7. Each run's page has the APK to download, ready for `adb install` on the robot.
 
 Built with Kotlin, Temi SDK 1.137.1, Retrofit and OkHttp; minimum Android SDK 23, target 33.
 
