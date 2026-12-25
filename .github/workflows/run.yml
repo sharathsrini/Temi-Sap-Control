@@ -1,9 +1,8 @@
-name: Android build
+name: Tests and Android build
 
 on:
   push:
     branches: [main]
-    paths-ignore: ["README.md", "assets/**"]
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +10,31 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
+  page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/runner.test.mjs tests/world.test.mjs
+      - name: Run the simulation again and compare with the README
+        run: node examples/limits.mjs --check
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node tests/browser.mjs
+        env:
+          SHOTS: shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -28,10 +51,14 @@ jobs:
       - name: Point the build at the runner's Android SDK
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-      - name: Build the debug APK
+      - name: Test the decisions
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon :errands:test
+
+      - name: Build the debug APK
+        run: |
+          ./gradlew --no-daemon app:assembleDebug
 
       - name: Show the result on the run page
         run: |

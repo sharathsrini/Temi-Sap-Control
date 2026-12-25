@@ -3,6 +3,12 @@ plugins {
     id 'kotlin-android'
 }
 
+// Your own settings, kept out of git: see "Run it" in the README.
+def mine = new Properties()
+def saved = rootProject.file('local.properties')
+if (saved.exists()) saved.withInputStream { mine.load(it) }
+def setting = { name, fallback -> "\"${mine.getProperty(name, fallback)}\"" }
+
 android {
     namespace 'com.example.temisap'
     compileSdk 33
@@ -14,7 +20,15 @@ android {
         versionCode 1
         versionName "1.0"
 
+        buildConfigField 'String', 'SAP_URL', setting('sap.url', 'https://sap.example.com/odata/v4/robot/')
+        buildConfigField 'String', 'SAP_USER', setting('sap.user', '')
+        buildConfigField 'String', 'SAP_PASSWORD', setting('sap.password', '')
+
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {
@@ -33,6 +47,8 @@ android {
 }
 
 dependencies {
+    implementation project(':errands')
+
     implementation 'androidx.core:core-ktx:1.9.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.8.0'
