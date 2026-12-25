@@ -1,0 +1,128 @@
+# A plain errand
+names meeting room b = Room B
+places Room B, Lobby, Kitchen
+fetch 1 MOVE Meeting Room B PENDING
+> say New order. Going to Room B.
+> go Room B
+robot Room B start
+robot Room B complete
+> report 1 DONE
+> say I have arrived at Room B.
+
+# SAP keeps saying PENDING, because nobody tells it otherwise
+places Lobby, Kitchen
+fetch 1 MOVE Lobby PENDING; 2 MOVE Kitchen PENDING
+> say New order. Going to Lobby.
+> go Lobby
+robot Lobby complete
+> report 1 DONE
+> say I have arrived at Lobby.
+fetch 1 MOVE Lobby PENDING; 2 MOVE Kitchen PENDING
+> say New order. Going to Kitchen.
+> go Kitchen
+robot Kitchen complete
+> report 2 DONE
+> say I have arrived at Kitchen.
+fetch 1 MOVE Lobby PENDING; 2 MOVE Kitchen PENDING
+> note Nothing new.
+
+# Fetched twice while driving
+places Lobby
+fetch 1 MOVE Lobby PENDING
+> say New order. Going to Lobby.
+> go Lobby
+fetch 1 MOVE Lobby PENDING
+> note Busy with 1.
+
+# An unknown place must not block the queue
+places Lobby
+fetch 1 MOVE Moon PENDING; 2 MOVE Lobby PENDING
+> report 1 REFUSED
+> say I do not know where Moon is.
+> say New order. Going to Lobby.
+> go Lobby
+
+# Only unknown places
+places Lobby
+fetch 1 MOVE Moon PENDING
+> report 1 REFUSED
+> say I do not know where Moon is.
+fetch 1 MOVE Moon PENDING
+> note Nothing new.
+
+# Blocked once, then through
+places Lobby
+fetch 1 MOVE Lobby PENDING
+> say New order. Going to Lobby.
+> go Lobby
+robot Lobby abort
+> note Blocked. Try 2 of 3.
+> go Lobby
+robot Lobby complete
+> report 1 DONE
+> say I have arrived at Lobby.
+
+# Blocked for good
+places Lobby
+fetch 1 MOVE Lobby PENDING
+> say New order. Going to Lobby.
+> go Lobby
+robot Lobby abort
+> note Blocked. Try 2 of 3.
+> go Lobby
+robot Lobby abort
+> note Blocked. Try 3 of 3.
+> go Lobby
+robot Lobby abort
+> report 1 FAILED
+> say I could not get to Lobby.
+
+# The network drops half way
+places Lobby
+offline
+> note SAP is out of reach.
+fetch 1 MOVE Lobby PENDING
+> say New order. Going to Lobby.
+> go Lobby
+offline
+> note SAP is out of reach. Going on with 1.
+robot Lobby complete
+> report 1 DONE
+> say I have arrived at Lobby.
+
+# The app restarts half way, and later
+places Lobby
+restart
+> note Ready.
+fetch 1 MOVE Lobby PENDING
+> say New order. Going to Lobby.
+> go Lobby
+restart
+> note Going on with 1 after a restart.
+> say New order. Going to Lobby.
+> go Lobby
+robot Lobby complete
+> report 1 DONE
+> say I have arrived at Lobby.
+restart
+> note Ready.
+fetch 1 MOVE Lobby PENDING
+> note Nothing new.
+
+# Somebody else sends the robot home
+places Lobby, Home
+robot Home complete
+fetch 1 MOVE Lobby PENDING
+> say New order. Going to Lobby.
+> go Lobby
+robot Home complete
+robot Lobby complete
+> report 1 DONE
+> say I have arrived at Lobby.
+
+# Other actions and finished orders are left alone
+places Lobby
+fetch 1 SPEAK Lobby PENDING; 2 MOVE Lobby DONE
+> note Nothing new.
+fetch
+> note Nothing new.

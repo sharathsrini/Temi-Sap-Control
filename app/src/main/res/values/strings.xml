@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Temi SAP App</string>
+    <string name="robot_status">Robot: %1$s (%2$s)</string>
 </resources>
